@@ -4,37 +4,121 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>Find 1990s Blue Jays and Expos games by score or date · CoolCode</title>
+  <link rel="icon" href="./ball.svg" type="image/svg+xml">
+  <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
+  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><nav><a href="#archive">Game logs</a><a href="{{SOURCE_URL}}">Code ↗</a></nav></header>
   <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+    <div class="mast">
+      <div><span class="eyebrow">Canada • Regular season • 1990–1999</span><h1>{{TITLE}}</h1></div>
+      <div><p class="intro">{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
+    </div>
+    <noscript>Enable JavaScript to search. Start with the <a href="https://www.retrosheet.org/boxesetc/1997/B07010TOR1997.htm">Canada Day 1997 box score</a>.</noscript>
+    <p id="loading" role="status">Opening the scorebook…</p>
+    <div id="workspace" hidden>
+      <section class="finder" aria-labelledby="find-title">
+        <div class="between">
+          <h2 id="find-title">Find a game</h2>
+          <button class="link" id="clear" type="button">Clear filters</button>
+        </div>
+        <div class="clubbar">
+          <button id="rivalry" class="pill" aria-pressed="false">Jays vs Expos</button>
+          <button id="diary" class="pill" aria-pressed="false">Saved games</button>
+        </div>
+        <details id="clues" open><summary>Search by date, park, player or score</summary>
+        <form id="filters" autocomplete="off">
+          <div class="grid">
+            <label>Team<select name="club" id="club"><option value="">Either team</option><option value="TOR">Blue Jays</option><option value="MON">Expos</option><option value="both">Jays vs Expos</option></select></label>
+            <label>Season<select name="year" id="year"><option value="">All years</option></select></label>
+            <label>Month<select name="month" id="month"><option value="">Any month</option></select></label>
+            <label>Day of month<select name="day" id="day"><option value="">Any day</option></select></label>
+          </div>
+          <label>Ballpark<select name="park" id="park"><option value="">Any ballpark</option></select></label>
+          <label>Starting batter or pitcher<input type="search" id="player" name="player" maxlength="60" spellcheck="false" placeholder="Try Larry Walker"></label>
+          <details id="extras">
+            <summary>Score, opponent &amp; more</summary>
+            <label>Also on the field<select name="other" id="other"><option value="">Any team</option></select></label>
+            <div class="grid">
+              <label>One score<select name="runs" id="runs"><option value="">Any runs</option></select></label>
+              <label>Other score<select name="second" id="second"><option value="">Any runs</option></select></label>
+              <label>Result<select name="result" id="result"><option value="">Any result</option><option value="TOR">Jays win</option><option value="MON">Expos win</option><option value="home">Home win</option><option value="away">Away win</option><option value="tie">Tie</option><option value="close">One-run game</option><option value="shutout">Shutout</option></select></label>
+              <label>Game type<select name="length" id="length"><option value="">Any game</option><option value="long">Extra innings</option><option value="nine">Nine innings</option><option value="short">Under nine</option><option value="double">Doubleheader</option></select></label>
+              <label>Day of week<select name="weekday" id="weekday"><option value="">Any day</option><option value="weekend">Weekend</option></select></label>
+              <label>Start<select name="light" id="light"><option value="">Day or night</option><option value="D">Day</option><option value="N">Night</option></select></label>
+            </div>
+            <p>Enter either score or both in any order. All filters apply together.</p>
+          </details>
+          <button id="view" type="submit">Show results</button>
+        </form>
+        <div id="examples"><span class="eyebrow">Try a game</span></div>
+        </details>
+      </section>
+      <div id="game" tabindex="-1">
+        <div class="between navigator">
+          <p id="count" role="status"></p>
+          <div><button id="prev" aria-label="Previous game">←</button> <button id="next" aria-label="Next game">Next →</button></div>
+        </div>
+        <div id="empty" hidden><h2>No games found</h2><p id="empty-text"></p><button id="reset">See all games</button></div>
+        <article id="ticket" aria-label="Game souvenir">
+          <div class="stub">
+            <div><p id="game-date"></p><p id="park-name"></p></div>
+            <div class="serial"><span class="eyebrow">Regular season</span><a id="permalink"></a></div>
+          </div>
+          <div class="score">
+            <div class="teams">
+              <div><small>Away</small><h2 id="away"></h2></div>
+              <div class="runs"><b id="away-runs"></b><span>–</span><b id="home-runs"></b></div>
+              <div><small>Home</small><h2 id="home"></h2></div>
+            </div>
+            <div id="scroll" role="region" aria-label="Inning scores" tabindex="0"><table id="line" aria-label="Inning scores, runs, hits and errors"></table></div>
+            <p id="moment"></p>
+          </div>
+          <div class="facts">
+            <div><span>Attendance</span><b id="attendance"></b></div>
+            <div><span>Duration</span><b id="duration"></b></div>
+            <div><span>Start</span><b id="start"></b></div>
+          </div>
+          <p id="suspension" hidden></p>
+          <details id="starters">
+            <summary>Starting lineups &amp; pitchers</summary>
+            <div id="rosters"></div>
+          </details>
+          <div class="ticketsources">
+            <a id="box" rel="noreferrer">Retrosheet box score ↗</a>
+            <a id="music">Canadian chart for this date ↗</a>
+          </div>
+        </article>
+        <div class="actions" id="controls">
+          <button id="save" aria-pressed="false">Save game</button>
+          <button id="copy">Copy game link</button>
+          <button id="print">Print souvenir</button>
+        </div>
+        <p id="notice" role="status"></p>
+        <p class="sub" id="storage">Saved games stay in this browser. A link shares only the selected game.</p>
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
+    </div>
+    <p class="credit"><span id="retrieved"></span>The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at "<a href="https://www.retrosheet.org/">www.retrosheet.org</a>".</p>
+    <section id="results" hidden aria-labelledby="listing">
+      <div class="between"><h2 id="listing">Matching games</h2><div class="pages"><button id="back" aria-label="Previous page">←</button> <span id="range"></span> <button id="more" aria-label="Next page">→</button></div></div>
+      <div id="games"></div>
     </section>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
+    <section id="archive">
+      <h2>Reading the scorebook</h2>
+      <p>Start with the year, a stadium or part of a starter’s name. A mid-game substitute won’t appear in a starter search. Open the full box score for the other players. For a date between music charts, Chart Time Machine uses the preceding issue.</p>
+      <p>The first line is the visiting team. R, H and E are total runs, hits and errors. An x means the home side didn’t bat in its last half. The lead note compares the running scores after each half-inning. Park names follow the directory, with SkyDome and Olympic Stadium used for the Canadian sites. Some US venues had other names at the time.</p>
+      <p id="coverage">This archive covers Toronto and Montréal regular-season games in 1990–99. Postseason and exhibition games are excluded. A game between the two appears once. Doubleheaders have separate game numbers. When attendance is recorded as zero we show it as unavailable. Some totals cover a doubleheader.</p>
+      <p><a href="https://www.retrosheet.org/gamelogs/index.html">Retrosheet game logs</a> · <a href="https://www.retrosheet.org/gamelogs/gl1990_99.zip">1990s ZIP</a> · <a href="https://www.retrosheet.org/gamelogs/glfields.txt">Field guide</a> · <a href="https://www.retrosheet.org/ballparks.zip">Ballparks ZIP</a> · <a href="https://www.retrosheet.org/notice.txt">Use terms</a></p>
+      <p>To find a record, read its code on the ticket as the home team, date and game number. Match fields 7, 1 and 2 of that year’s file. Scores come from fields 10–11 and 20–21. Field 17 links to the park directory.</p>
+      <p>The same game file loads for everyone. Filtering and saved game IDs stay on your device. The site counts aggregate opens. Opening a source or music link visits the linked site.</p>
+    </section>
   </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+  <footer>By Jeffrey Dyer · <a href="https://coolcode.ca/">CoolCode.ca</a> · {{ISSUE_LINK}}</footer>
 </body>
 </html>

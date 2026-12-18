@@ -1,16 +1,29 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "ballparkdiary",
+  "title": "Ballpark Diary",
+  "description": "Find a 1990s Toronto Blue Jays or Montréal Expos game from a few clues. See the inning scores, print a souvenir or save games on this device.",
+  "category": "media",
+  "tags": [
+    "baseball",
+    "Toronto Blue Jays",
+    "Montreal Expos",
+    "Retrosheet",
+    "MLB",
+    "sports",
+    "scorecard",
+    "1990s",
+    "SkyDome",
+    "Olympic Stadium",
+    "starting lineups",
+    "attendance"
+  ],
+  "icon": "calendar-days",
+  "url": "/ballparkdiary/",
+  "source": "https://github.com/jsdyer/ballparkdiary",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Retrosheet’s 1990–99 regular-season game logs and ballpark directory supply scores, starters and venues."
   }
 }

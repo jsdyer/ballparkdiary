@@ -1,16 +1,14 @@
-"""Exercise the built starter at a project subpath in Chromium."""
+"""Exercise the built archive over HTTP at the public project path."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
 from pathlib import Path
 import shutil
 import tempfile
-import sys
 import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from build import build
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -18,76 +16,97 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def exercise(page, url, screenshots, width):
+    page.set_viewport_size({'width':width,'height':900})
+    page.goto(url)
+    page.wait_for_selector('#workspace',timeout=10000)
+    loc = lambda id_:page.locator('#'+id_)
+    read = lambda id_:loc(id_).inner_text()
+    def fits():
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    fits()
+    assert 'July 1, 1997' in read('game-date')
+    assert read('attendance')=='50,436'
+    assert loc('line').bounding_box()['y'] < 885
+    assert loc('music').get_attribute('href').endswith('#date=1997-07-01')
+    assert loc('box').get_attribute('href').endswith('/1997/B07010TOR1997.htm')
+    page.screenshot(path=screenshots/f'opening-{width}.png',full_page=True)
+    loc('rivalry').click()
+    assert '2 of 13 games' == read('count')
+    loc('next').click()
+    assert 'July 2, 1997' in read('game-date')
+    assert '13' in read('moment')
+    assert read('attendance')=='34,176'
+    assert loc('box').get_attribute('href').endswith('/1997/B07020TOR1997.htm')
+    loc('starters').locator('summary').click()
+    assert page.locator('#rosters li').count()==18
+    fits()
+    page.screenshot(path=screenshots/f'rivalry-{width}.png',full_page=True)
+    loc('save').click()
+    loc('copy').click()
+    page.wait_for_function("document.querySelector('#notice').textContent.toLowerCase().includes('link')")
+    assert loc('permalink').get_attribute('href')=='#game=TOR199707020'
+    page.reload()
+    loc('diary').click()
+    assert read('count')=='1 of 1 game'
+    assert 'July 2, 1997' in read('game-date')
+    loc('save').click()
+    assert loc('empty').is_visible()
+    loc('clear').click()
+    assert '3,097 games' in read('count')
+    if not loc('player').is_visible():
+        loc('clues').locator('summary').first.click()
+    loc('player').fill('Larry Walker')
+    assert '651 games' in read('count')
+    loc('player').fill('<script>nonexistent</script>')
+    assert loc('empty').is_visible()
+    loc('clear').click()
+    loc('park').select_option('LAS01')
+    assert read('count')=='1 of 2 games'
+    assert 'Cashman Field' in read('park-name')
+    loc('extras').locator('summary').click()
+    loc('runs').select_option('6')
+    loc('second').select_option('9')
+    if loc('view').is_visible():
+        loc('view').click()
+    assert read('count')=='1 of 1 game'
+    fits()
+    page.goto(url+'#game=PHI199006111')
+    page.wait_for_function("document.querySelector('#game-date').textContent.includes('Game 1')")
+    assert read('attendance')=='Unavailable'
+    page.goto(url+'#game=OAK199604010')
+    page.wait_for_function("document.querySelector('#game-date').textContent.includes('April 1, 1996')")
+    assert read('attendance')=='7,294'
+    page.emulate_media(media='print')
+    assert loc('ticket').is_visible() and page.locator('.credit').is_visible()
+    assert not loc('results').is_visible()
+    page.emulate_media(media='screen')
+
+
 def main():
-    screenshots = ROOT / "browser-checks"
+    screenshots=ROOT/'browser-checks'
     screenshots.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory() as temporary:
-        shutil.copytree(ROOT / "dist", Path(temporary) / "example-tool")
-        example = Path(temporary) / "preset-fixture"
-        example.mkdir()
-        shutil.copytree(ROOT / "web", example / "web")
-        shutil.copytree(ROOT / "examples/common-pages", example / "common-pages")
-        for name in ("tool.json", "README.md"):
-            shutil.copyfile(ROOT / name, example / name)
-        build(example)
-        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=temporary))
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+    with tempfile.TemporaryDirectory() as temp:
+        shutil.copytree(ROOT/'dist',Path(temp)/'ballparkdiary')
+        server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=temp))
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        url=f'http://127.0.0.1:{server.server_port}/ballparkdiary/'
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
-                page = browser.new_page(viewport={"width": 1280, "height": 1000})
-                errors = []
-                page.on("pageerror", lambda error: errors.append(str(error)))
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").input_value() == "Halifax\nLangley\nHalifax\nVancouver"
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert "1 duplicate removed" in page.locator("#status").inner_text()
-                page.locator("#input").fill('<img src=x onerror="alert(1)">\n<img src=x onerror="alert(1)">')
-                assert page.locator("#output").input_value() == '<img src=x onerror="alert(1)">'
-                assert page.locator("img").count() == 0
-                page.locator("#clear").click()
-                assert page.locator("#output").input_value() == ""
-                assert "Paste one item per line" in page.locator("#status").inner_text()
-                page.locator("#sample").click()
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
-                page.set_viewport_size({"width": 390, "height": 844})
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").bounding_box()["y"] < 844
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
-                page.goto(f"http://127.0.0.1:{server.server_port}/preset-fixture/dist/remove-duplicate-cities/")
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.locator("#input").fill("Surrey\nSurrey\nOttawa")
-                assert page.locator("#output").input_value() == "Surrey\nOttawa"
-                page.get_by_role("button", name="Restore example").click()
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                for mode in ("light", "dark"):
-                    page.emulate_media(color_scheme=mode)
-                    for theme in ("forest", "clay", "orchid", "lagoon", "cobalt"):
-                        ratios = page.evaluate("""theme => {
-                          document.documentElement.dataset.theme = theme;
-                          function luminance(rgb) {
-                            const values = rgb.match(/[0-9]+/g).slice(0,3).map(n => n/255)
-                              .map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4);
-                            return .2126*values[0]+.7152*values[1]+.0722*values[2];
-                          }
-                          return [['body','body'],['#status','section'],['#input','#input'],['#sample','#sample']]
-                            .map(([fg,bg]) => {
-                              const a=luminance(getComputedStyle(document.querySelector(fg)).color);
-                              const b=luminance(getComputedStyle(document.querySelector(bg)).backgroundColor);
-                              return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
-                            });
-                        }""", theme)
-                        assert min(ratios) >= 4.5, (theme, mode, ratios)
-                assert not errors, errors
+                browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN'))
+                errors=[]
+                for width in [1280,360]:
+                    page=browser.new_page()
+                    page.on('pageerror',lambda e:errors.append(str(e)))
+                    page.route('**/assets/tool-metrics.js',lambda route:route.fulfill(status=200,body='',content_type='text/javascript'))
+                    exercise(page,url,screenshots,width)
+                    page.close()
+                assert not errors,errors
                 browser.close()
-            print("Browser checks passed: project subpath, sample, clear, safe text and mobile layout")
         finally:
             server.shutdown()
+    print('Passed desktop and phone scorebook, game links, search, print and diary checks.')
 
 
-if __name__ == "__main__":
+if __name__=='__main__':
     main()

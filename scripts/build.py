@@ -93,7 +93,19 @@ def render_page(page, tool, asset_prefix):
         page = page.replace(placeholder, markup if on_coolcode else "")
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+    datasets = []
+    if on_coolcode and slug == "ballparkdiary":
+        datasets.append({
+            "@type": "Dataset", "@id": "https://coolcode.ca/ballparkdiary/#games",
+            "name": "Toronto Blue Jays and Montréal Expos regular-season games, 1990–1999",
+            "description": "Scores by inning, attendance, venues and starting lineups from Retrosheet game logs.",
+            "temporalCoverage": "1990/1999", "creator": {"@type": "Organization", "name": "Retrosheet"},
+            "isBasedOn": ["https://www.retrosheet.org/gamelogs/gl1990_99.zip", "https://www.retrosheet.org/ballparks.zip"],
+            "license": "https://www.retrosheet.org/notice.txt",
+            "distribution": {"@type": "DataDownload", "encodingFormat": "application/json",
+                             "contentUrl": "https://coolcode.ca/ballparkdiary/games.json"}
+        })
+    return add_search_metadata(page, tool, category="SportsApplication", datasets=datasets)
 
 
 def build(root=ROOT):
