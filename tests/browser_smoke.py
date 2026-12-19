@@ -32,7 +32,7 @@ def exercise(page, url, screenshots, width):
     assert loc('box').get_attribute('href').endswith('/1997/B07010TOR1997.htm')
     page.screenshot(path=screenshots/f'opening-{width}.png',full_page=True)
     loc('rivalry').click()
-    assert '2 of 13 games' == read('count')
+    assert '2 of 43 games' == read('count')
     loc('next').click()
     assert 'July 2, 1997' in read('game-date')
     assert '13' in read('moment')
@@ -53,11 +53,11 @@ def exercise(page, url, screenshots, width):
     loc('save').click()
     assert loc('empty').is_visible()
     loc('clear').click()
-    assert '3,097 games' in read('count')
+    assert '13,630 games' in read('count')
     if not loc('player').is_visible():
         loc('clues').locator('summary').first.click()
     loc('player').fill('Larry Walker')
-    assert '651 games' in read('count')
+    assert '687 games' in read('count')
     loc('player').fill('<script>nonexistent</script>')
     assert loc('empty').is_visible()
     loc('clear').click()
@@ -77,10 +77,72 @@ def exercise(page, url, screenshots, width):
     page.goto(url+'#game=OAK199604010')
     page.wait_for_function("document.querySelector('#game-date').textContent.includes('April 1, 1996')")
     assert read('attendance')=='7,294'
+    loc('playoffs').click()
+    assert '95 games' in read('count')
+    assert 'World Series · Game 6' in loc('phase-label').text_content()
+    assert page.locator('#series a').count()==6
+    assert read('home-runs')=='8'
+    page.screenshot(path=screenshots/f'playoffs-{width}.png',full_page=True)
+    loc('series').locator('a').first.click()
+    page.wait_for_function("document.querySelector('#phase-label').textContent.includes('Game 1')")
+    assert 'October 16, 1993' in read('game-date')
+    assert '95 games' in read('count')
+    assert loc('phase').input_value()=='post'
+    loc('from-game').click()
+    loc('standings-body').locator('tr.focus-club').wait_for()
+    def record():
+        return page.locator('#standings-body tr.focus-club td').all_text_contents()[:2]
+    assert record()==['95','67'], record()
+    assert loc('stand-year').input_value()=='1993'
+    page.locator('#pennants a').nth(2).click()
+    page.wait_for_function("document.querySelector('#stand-year').value==='1994'")
+    assert record()==['74','40']
+    assert loc('stand-permalink').get_attribute('href')=='#standings=MON-1994-0811'
+    fits()
+    page.screenshot(path=screenshots/f'standings-{width}.png',full_page=True)
+    loc('day-prev').click()
+    assert loc('stand-date').input_value()=='1994-08-10'
+    assert record()==['74','39']
+    loc('finish').click()
+    assert record()==['74','40']
+    loc('stand-year').select_option('1981')
+    loc('stand-half').select_option('2')
+    assert record()==['30','23']
+    fits()
+    loc('stand-half').select_option('1')
+    assert record()==['30','25']
+    loc('stand-club').select_option('TOR')
+    loc('stand-year').select_option('2026')
+    assert record()==['79','83']
+    assert loc('recent').locator('a').count()==10
+    loc('season-link').click()
+    assert '162 games' in read('count')
+    assert loc('music').is_hidden()
+    assert '2026' in read('game-date')
+    page.goto(url+'#standings=TOR-2025-0928')
+    page.reload()
+    loc('standings-body').locator('tr.focus-club').wait_for()
+    assert record()==['94','68']
+    assert 'tiebreaker' in read('season-context')
+    loc('recent').locator('a').last.click()
+    loc('ticket').wait_for()
+    assert 'September 28, 2025' in read('game-date')
+    assert 'Rogers Centre' in read('park-name')
+    fits()
     page.emulate_media(media='print')
     assert loc('ticket').is_visible() and page.locator('.credit').is_visible()
     assert not loc('results').is_visible()
     page.emulate_media(media='screen')
+    page.route('**/standings.json',lambda route:route.fulfill(status=503,body=''))
+    page.goto(url+'?retry#standings=MON-1994-0811')
+    loc('retry').wait_for()
+    assert 'game archive is still available' in read('stand-message')
+    page.unroute('**/standings.json')
+    loc('retry').click()
+    loc('standings-body').locator('tr.focus-club').wait_for()
+    assert record()==['74','40']
+    loc('games-mode').click()
+    assert 'July 1, 1997' in read('game-date')
 
 
 def main():

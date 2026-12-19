@@ -97,13 +97,14 @@ def render_page(page, tool, asset_prefix):
     if on_coolcode and slug == "ballparkdiary":
         datasets.append({
             "@type": "Dataset", "@id": "https://coolcode.ca/ballparkdiary/#games",
-            "name": "Toronto Blue Jays and Montréal Expos regular-season games, 1990–1999",
-            "description": "Scores by inning, attendance, venues and starting lineups from Retrosheet game logs.",
-            "temporalCoverage": "1990/1999", "creator": {"@type": "Organization", "name": "Retrosheet"},
-            "isBasedOn": ["https://www.retrosheet.org/gamelogs/gl1990_99.zip", "https://www.retrosheet.org/ballparks.zip"],
+            "name": "Toronto Blue Jays and Montréal Expos games and division standings, 1969–2026",
+            "description": "Regular-season and postseason scores, lineups and venues for Toronto (1977–2026) and Montréal (1969–2004). Regular-season scores also support division standings.",
+            "temporalCoverage": "1969/2026", "creator": {"@type": "Organization", "name": "Retrosheet"},
+            "isBasedOn": ["https://www.retrosheet.org/gamelogs/index.html", "https://www.retrosheet.org/ballparks.zip"],
             "license": "https://www.retrosheet.org/notice.txt",
-            "distribution": {"@type": "DataDownload", "encodingFormat": "application/json",
-                             "contentUrl": "https://coolcode.ca/ballparkdiary/games.json"}
+            "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json",
+                              "contentUrl": "https://coolcode.ca/ballparkdiary/" + filename}
+                             for filename in ("games.json", "standings.json")]
         })
     return add_search_metadata(page, tool, category="SportsApplication", datasets=datasets)
 

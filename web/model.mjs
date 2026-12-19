@@ -15,17 +15,29 @@ export function parseLine(line) {
   return tokens.map(t => t === 'x' ? t : Number(t.replace(/[()]/g,'')));
 }
 
+export const phases = {
+  REG:'Regular season', WC:'Wild Card', DS:'Division Series',
+  LCS:'League Championship Series', WS:'World Series'
+};
+
+export function phaseTitle(g) {
+  if (g.phase==='REG') return phases.REG;
+  const league = g.home==='MON' || g.away==='MON' ? 'NL' : 'AL';
+  const prefix = g.phase==='LCS' ? (league==='NL'?'National ':'American ') : league+' ';
+  return (g.phase==='WS'?'':prefix)+phases[g.phase]+' · Game '+g.seriesGame;
+}
+
 export function readGames({players, parks, games}) {
   const searchIndex = players.map(folded);
   return games.map(row => {
-    const [id, away, park, light, a, h, ah, hh, ae, he, crowd, minutes, lineA, lineH, completed, names] = row;
+    const [id, away, park, light, a, h, ah, hh, ae, he, crowd, minutes, lineA, lineH, completed, names, phase='REG', seriesGame=0, forfeit='', homeFirst=false] = row;
     const home = id.slice(0,3), raw = id.slice(3,11), leg = Number(id.at(-1));
     const iso = isoDate(raw), day = new Date(iso+'T12:00:00Z'), year = raw.slice(0,4);
     const suffix = leg ? ' · Game '+leg : '';
     const starters = names.map(i => players[i]);
     const lines = [parseLine(lineA), parseLine(lineH)];
     return {
-      id, away, home, park, venue:parks[park].join(', '), light, a, h, crowd, minutes,
+      id, away, home, park, phase, seriesGame, forfeit, homeFirst, venue:parks[park].join(', '), light, a, h, crowd, minutes,
       hits:[ah,hh], errors:[ae,he], lines, innings:lines[0].length,
       leg, iso, year, month:raw.slice(4,6), day:raw.slice(6,8), weekday:day.getUTCDay(),
       full:fmt.format(day)+suffix, short:brief.format(day)+suffix,
@@ -45,6 +57,7 @@ export function search(games, f, diary = new Set()) {
     if (f.saved && !diary.has(g.id)) return false;
     const pair = [g.away,g.home];
     if (f.club === 'both' ? !pair.includes('TOR') || !pair.includes('MON') : f.club && !pair.includes(f.club)) return false;
+    if (f.phase==='post' ? g.phase==='REG' : f.phase && g.phase!==f.phase) return false;
     if (f.other && !pair.includes(f.other)) return false;
     if (['year','month','day','park','light'].some(k=>f[k] && f[k]!==g[k])) return false;
     if (f.weekday === 'weekend' ? ![0,6].includes(g.weekday) : f.weekday && g.weekday !== Number(f.weekday)) return false;
@@ -58,7 +71,8 @@ export function search(games, f, diary = new Set()) {
       case 'shutout': if (Math.min(g.a,g.h)!==0) return false; break;
       case 'TOR': case 'MON': if ((g.a>g.h ? g.away : g.h>g.a ? g.home : '')!==f.result) return false; break;
     }
-    if (f.length==='long' && g.innings<=9 || f.length==='nine' && g.innings!==9 ||
+    const scheduled = g.leg && ['2020','2021'].includes(g.year) && !g.completion ? 7 : 9;
+    if (f.length==='long' && g.innings<=scheduled || f.length==='nine' && g.innings!==9 ||
         f.length==='short' && g.innings>=9 || f.length==='double' && !g.leg) return false;
     return !query || g.starters.some(name => name.includes(query));
   });
@@ -66,10 +80,13 @@ export function search(games, f, diary = new Set()) {
 
 export function leadNote(g) {
   const [a,h] = g.lines, diff = Math.sign(g.a-g.h);
+  if (g.forfeit) return 'Win awarded to '+(g.forfeit==='H'?g.home:g.away)+' by forfeit. The line shows runs scored on the field.';
   if (!diff) return 'Tied after '+g.innings+' innings.';
   let balance = 0, edge = 0, behind = 0;
   for (let i=0; i<g.innings; i++) {
-    for (const runs of [a[i], h[i]==='x'?0:-h[i]]) {
+    const frame=[a[i]==='x'?0:a[i],h[i]==='x'?0:-h[i]];
+    if (g.homeFirst) frame.reverse();
+    for (const runs of frame) {
       const before = balance;
       balance += diff*runs;
       if (before<=0 && balance>0) edge=i+1;

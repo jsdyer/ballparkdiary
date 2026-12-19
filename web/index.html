@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>Find 1990s Blue Jays and Expos games by score or date · CoolCode</title>
+  <title>Blue Jays and Expos scores, playoffs and standings · CoolCode</title>
   <link rel="icon" href="./ball.svg" type="image/svg+xml">
   <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="./style.css">
@@ -16,11 +16,16 @@
   <header><a href="https://coolcode.ca/">← CoolCode.ca</a><nav><a href="#archive">Game logs</a><a href="{{SOURCE_URL}}">Code ↗</a></nav></header>
   <main id="main">
     <div class="mast">
-      <div><span class="eyebrow">Canada • Regular season • 1990–1999</span><h1>{{TITLE}}</h1></div>
+      <div><span class="eyebrow">Canadian baseball • 1969–2026</span><h1>{{TITLE}}</h1></div>
       <div><p class="intro">{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
     </div>
     <noscript>Enable JavaScript to search. Start with the <a href="https://www.retrosheet.org/boxesetc/1997/B07010TOR1997.htm">Canada Day 1997 box score</a>.</noscript>
     <p id="loading" role="status">Opening the scorebook…</p>
+    <nav class="modes" id="modes" aria-label="Explore the archive" hidden>
+      <button id="games-mode" aria-pressed="true" aria-controls="workspace">Games</button>
+      <button id="standings-mode" aria-pressed="false" aria-controls="standings">Standings</button>
+      <span id="archive-size"></span>
+    </nav>
     <div id="workspace" hidden>
       <section class="finder" aria-labelledby="find-title">
         <div class="between">
@@ -29,6 +34,7 @@
         </div>
         <div class="clubbar">
           <button id="rivalry" class="pill" aria-pressed="false">Jays vs Expos</button>
+          <button id="playoffs" class="pill" aria-pressed="false">Playoffs</button>
           <button id="diary" class="pill" aria-pressed="false">Saved games</button>
         </div>
         <details id="clues" open><summary>Search by date, park, player or score</summary>
@@ -38,6 +44,9 @@
             <label>Season<select name="year" id="year"><option value="">All years</option></select></label>
             <label>Month<select name="month" id="month"><option value="">Any month</option></select></label>
             <label>Day of month<select name="day" id="day"><option value="">Any day</option></select></label>
+          </div>
+          <div class="round">
+            <label>Stage<select name="phase" id="phase"><option value="">All games</option><option value="REG">Regular season</option><option value="post">All playoffs</option><option value="WC">Wild Card</option><option value="DS">Division Series</option><option value="LCS">League Championship Series</option><option value="WS">World Series</option></select></label>
           </div>
           <label>Ballpark<select name="park" id="park"><option value="">Any ballpark</option></select></label>
           <label>Starting batter or pitcher<input type="search" id="player" name="player" maxlength="60" spellcheck="false" placeholder="Try Larry Walker"></label>
@@ -68,7 +77,7 @@
         <article id="ticket" aria-label="Game souvenir">
           <div class="stub">
             <div><p id="game-date"></p><p id="park-name"></p></div>
-            <div class="serial"><span class="eyebrow">Regular season</span><a id="permalink"></a></div>
+            <div class="serial"><span class="eyebrow" id="phase-label">Regular season</span><a id="permalink"></a></div>
           </div>
           <div class="score">
             <div class="teams">
@@ -79,6 +88,7 @@
             <div id="scroll" role="region" aria-label="Inning scores" tabindex="0"><table id="line" aria-label="Inning scores, runs, hits and errors"></table></div>
             <p id="moment"></p>
           </div>
+          <nav id="series" aria-label="Games in this playoff series" hidden></nav>
           <div class="facts">
             <div><span>Attendance</span><b id="attendance"></b></div>
             <div><span>Duration</span><b id="duration"></b></div>
@@ -91,6 +101,7 @@
           </details>
           <div class="ticketsources">
             <a id="box" rel="noreferrer">Retrosheet box score ↗</a>
+            <a id="from-game">Division standings</a>
             <a id="music">Canadian chart for this date ↗</a>
           </div>
         </article>
@@ -103,6 +114,57 @@
         <p class="sub" id="storage">Saved games stay in this browser. A link shares only the selected game.</p>
       </div>
     </div>
+    <section id="standings" aria-labelledby="standing-title" hidden>
+      <div class="finder">
+        <h2 id="standing-title" tabindex="-1">Division standings</h2>
+        <label>Follow a team<select id="stand-club"><option value="MON">Montréal Expos</option><option value="TOR">Toronto Blue Jays</option></select></label>
+        <div class="grid season-choices">
+          <label>Season<select id="stand-year"></select></label>
+          <label id="split" hidden>1981 standings<select id="stand-half"><option value="">Full season</option><option value="1">First half</option><option value="2">Second half</option></select></label>
+        </div>
+        <label>Through<input type="date" id="stand-date"></label>
+        <button id="finish">End of season</button>
+        <div id="pennants">
+          <span class="eyebrow">Revisit a race</span>
+          <a href="#standings=MON-1981-1004-2">1981 · Montréal’s second half</a>
+          <a href="#standings=TOR-1993-1003">1993 · Toronto takes the East</a>
+          <a href="#standings=MON-1994-0811">1994 · The Expos at the strike</a>
+          <a href="#standings=TOR-2025-0928">2025 · Toronto and New York tie</a>
+        </div>
+      </div>
+      <div class="right-field">
+        <p id="stand-message" role="status"></p>
+        <button id="retry" hidden>Retry standings</button>
+        <div id="stand-data" hidden>
+          <div class="board">
+            <div class="between"><h2 id="division"></h2><span class="eyebrow" id="as-of"></span></div>
+            <div class="scrub">
+              <button id="day-prev" aria-label="Previous day">←</button>
+              <input type="range" id="timeline" min="0" step="1" aria-label="Move through the season by day">
+              <button id="day-next" aria-label="Next day">→</button>
+            </div>
+            <div class="rank-wrap" role="region" aria-label="Division table" tabindex="0">
+              <table id="ranking">
+                <thead><tr><th scope="col">Club</th><th scope="col">W</th><th scope="col">L</th><th scope="col">T</th><th scope="col">PCT</th><th scope="col">GB</th><th scope="col">RS</th><th scope="col">RA</th></tr></thead>
+                <tbody id="standings-body"></tbody>
+              </table>
+            </div>
+            <p class="legend">Wins · losses · ties · winning percentage · games back · runs scored · runs allowed</p>
+            <p id="season-context"></p>
+          </div>
+          <div class="form-strip">
+            <div class="between"><h3 id="recent-title"></h3><button id="season-link" class="link">See season games →</button></div>
+            <div id="recent"></div>
+            <p id="recent-help">Open a result for its scorecard. The newest game is on the right.</p>
+          </div>
+          <div class="between standings-links">
+            <a id="stand-permalink">Link to these standings</a>
+            <a id="season-source">Retrosheet season log ↗</a>
+            <a href="#method">How the table works</a>
+          </div>
+        </div>
+      </div>
+    </section>
     <p class="credit"><span id="retrieved"></span>The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at "<a href="https://www.retrosheet.org/">www.retrosheet.org</a>".</p>
     <section id="results" hidden aria-labelledby="listing">
       <div class="between"><h2 id="listing">Matching games</h2><div class="pages"><button id="back" aria-label="Previous page">←</button> <span id="range"></span> <button id="more" aria-label="Next page">→</button></div></div>
@@ -111,12 +173,15 @@
     <!-- common-use-links -->
     <section id="archive">
       <h2>Reading the scorebook</h2>
-      <p>Start with the year, a stadium or part of a starter’s name. A mid-game substitute won’t appear in a starter search. Open the full box score for the other players. For a date between music charts, Chart Time Machine uses the preceding issue.</p>
-      <p>The first line is the visiting team. R, H and E are total runs, hits and errors. An x means the home side didn’t bat in its last half. The lead note compares the running scores after each half-inning. Park names follow the directory, with SkyDome and Olympic Stadium used for the Canadian sites. Some US venues had other names at the time.</p>
-      <p id="coverage">This archive covers Toronto and Montréal regular-season games in 1990–99. Postseason and exhibition games are excluded. A game between the two appears once. Doubleheaders have separate game numbers. When attendance is recorded as zero we show it as unavailable. Some totals cover a doubleheader.</p>
-      <p><a href="https://www.retrosheet.org/gamelogs/index.html">Retrosheet game logs</a> · <a href="https://www.retrosheet.org/gamelogs/gl1990_99.zip">1990s ZIP</a> · <a href="https://www.retrosheet.org/gamelogs/glfields.txt">Field guide</a> · <a href="https://www.retrosheet.org/ballparks.zip">Ballparks ZIP</a> · <a href="https://www.retrosheet.org/notice.txt">Use terms</a></p>
+      <p>Start with the year, a stadium or part of a starter’s name. A mid-game substitute won’t appear in a starter search. Open the full box score for the other players. The RPM link opens the preceding issue for dates between charts. The music archive ends in 2000.</p>
+      <p>The first line is the visiting team. R, H and E are total runs, hits and errors. An x means the final half-inning was unplayed. The scorecard flags games in which the listed home club batted first. The lead note compares the running scores after each half-inning. Toronto’s dome appears as SkyDome through 2004 and Rogers Centre from 2005. Other park names follow the directory and may differ from names used at the time.</p>
+      <p id="coverage">The Expos archive runs from 1969 to 2004 and the Blue Jays archive from 1977 to 2026. Both include playoffs and exclude exhibitions. A game between the two appears once. Doubleheaders have separate game numbers. When attendance is missing or zero we show it as unavailable. Some totals cover a doubleheader.</p>
+      <h3 id="method">Reconstructing the standings</h3>
+      <p>The division table includes every regular-season result for its clubs through the selected date, including both games of a doubleheader. A suspended game counts on its original date using its eventual result. Forfeits follow the awarded win. Use the season log’s date, club codes, scores and forfeit fields (1, 4, 7, 10–11 and 15) to check a record.</p>
+      <p>Rank uses wins divided by wins plus losses. Equal percentages share a rank. No playoff tiebreakers are applied. Games back is half the difference in wins minus losses between a team and the leader. It can be negative early in a season when teams have played different numbers of games. A dash for percentage means the club has no decision yet.</p>
+      <p><a href="https://www.retrosheet.org/gamelogs/index.html">Retrosheet game logs</a> · <a href="./games.json" download>Scorecards JSON</a> · <a href="./standings.json" download>Regular-season results JSON</a> · <a href="https://www.retrosheet.org/gamelogs/glfields.txt">Field guide</a> · <a href="https://www.retrosheet.org/ballparks.zip">Ballparks ZIP</a> · <a href="https://www.retrosheet.org/notice.txt">Use terms</a></p>
       <p>To find a record, read its code on the ticket as the home team, date and game number. Match fields 7, 1 and 2 of that year’s file. Scores come from fields 10–11 and 20–21. Field 17 links to the park directory.</p>
-      <p>The same game file loads for everyone. Filtering and saved game IDs stay on your device. The site counts aggregate opens. Opening a source or music link visits the linked site.</p>
+      <p>Everyone gets the same game file. Opening Standings loads a separate results file. Filters and saved game IDs stay on your device. Standings links share the club, season and cutoff. The site counts aggregate opens. Opening a source or music link visits the linked site.</p>
     </section>
   </main>
   <footer>By Jeffrey Dyer · <a href="https://coolcode.ca/">CoolCode.ca</a> · {{ISSUE_LINK}}</footer>

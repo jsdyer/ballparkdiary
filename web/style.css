@@ -43,7 +43,7 @@ button.link:hover:not(:disabled) { background:transparent; color:#4f1b11; text-d
 .pill:hover:not(:disabled), .pill[aria-pressed=true] { background:var(--field); color:var(--chalk) }
 .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:14px }
 label { display:block; font-size:.875rem; font-weight:700; padding-top:11px }
-select,input { display:block; margin-top:4px; width:100%; background:#fffdf4; color:var(--ink); border:1px solid #859488; border-radius:4px; font-size:1rem; font-weight:500; padding:8px; min-height:43px }
+select,input { display:block; margin-top:4px; width:100%; background:#fffdf4; color:var(--ink); border:1px solid #859488; border-radius:4px; font:400 1rem/1.25 Arial,sans-serif; padding:8px; min-height:43px }
 summary { font-weight:730; font-size:.94rem; padding:12px 0 }
 #extras { margin-top:10px; border-block:1px solid #b3b89d }
 #extras p { font-size:.84rem; margin:12px 0 }
@@ -109,7 +109,7 @@ summary { font-weight:730; font-size:.94rem; padding:12px 0 }
 .entry[aria-current] { background:#275548; box-shadow:inset 4px 0 var(--gold) }
 #archive { border-top:1px solid #5a8577; margin-top:14px; padding:22px 0 28px; font-size:.94rem; color:var(--cool) }
 #archive h2 { color:var(--chalk) }
-#archive p { margin-top:11px; max-width:92ch }
+#archive p { margin-top:11px; max-width:48rem }
 #archive a { color:var(--chalk); font-weight:600 }
 #loading { margin:24px 0 }
 @media(max-width:980px) {
@@ -208,4 +208,97 @@ summary { font-weight:730; font-size:.94rem; padding:12px 0 }
   #scroll { overflow:visible }
   #box::after { content:" · " attr(href); font-size:9pt }
   .credit { border-top:1px solid; margin-top:12pt; padding:8pt 10pt }
+}
+
+/* The scorebook and division board share the same club colours. */
+.modes { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:-9px 0 19px }
+.modes button { min-width:98px; border-radius:20px; padding:9px 18px; min-height:40px }
+.modes button[aria-pressed=true] { color:var(--field); border-color:var(--gold); background:var(--gold) }
+#archive-size { margin-left:auto; color:var(--cool); font:bold .9rem var(--mono) }
+#series { display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 7px; background:#f9ecca; border-bottom:1px solid #d1c9b3 }
+#series span { font:bold .8rem var(--mono); text-transform:uppercase; letter-spacing:.08em; margin-right:4px }
+#series a { text-decoration:none; display:grid; place-items:center; min-width:34px; height:34px; background:#fffae8; border:1px solid #adab91; border-radius:4px; font:bold 1rem var(--mono) }
+#series a[aria-current],#series a:hover { background:var(--field); border-color:var(--field); color:var(--chalk) }
+.serial { max-width:255px }
+#standings { display:grid; grid-template-columns:minmax(300px,30%) minmax(0,1fr); align-items:start; gap:clamp(18px,2.7vw,36px) }
+#standings .season-choices { grid-template-columns:repeat(auto-fit,minmax(108px,1fr)) }
+#finish { margin-top:14px; width:100% }
+#pennants { display:grid; gap:11px; border-top:1px solid #b3b89d; margin-top:20px; padding-top:14px; font-size:.91rem; font-weight:650 }
+#pennants .eyebrow { color:var(--leather) }
+.right-field { min-width:0 }
+#stand-message:not(:empty) { padding-block:14px }
+.board { border-radius:9px; background:#102622; border:1px solid #668478; border-top:6px solid #c64b31; padding:20px 23px }
+#division { font-style:italic }
+.scrub { margin:13px 0; display:grid; gap:12px; grid-template-columns:auto 1fr auto; align-items:center }
+.scrub button { padding:7px 13px; font-size:1.1rem }
+#timeline { cursor:pointer; margin:0; padding:0; background:none; accent-color:var(--gold); border:none }
+.rank-wrap { overflow:auto }
+#ranking { width:100%; border-collapse:collapse; color:var(--chalk); text-align:right; font:bold 1rem/1.3 var(--mono); font-variant-numeric:tabular-nums }
+#ranking th,#ranking td { padding:10px 6px; border-block:1px solid #547467 }
+#ranking thead th { font-size:.82rem; color:var(--cool) }
+#ranking th:first-child { text-align:left; white-space:pre-wrap }
+#ranking tbody th { font:600 .94rem/1.35 system-ui,sans-serif }
+.focus-club { background:var(--gold); color:var(--ink) }
+.legend, #season-context { color:var(--cool); font-size:.82rem; margin-top:13px }
+#season-context { color:var(--gold); font-weight:600 }
+#season-context:empty { display:none }
+.form-strip { background:#fffae8; color:var(--ink); margin:16px 0; padding:11px 21px 14px; border-radius:8px }
+.form-strip h3 { font:bold 1.2rem var(--serif) }
+#recent { display:flex; gap:6px; margin:8px 0 }
+.outcome { display:grid; place-items:center; flex:1; max-width:60px; min-height:40px; font:bold 1.05rem var(--mono); color:white; background:#635345; border-radius:4px; text-decoration:none }
+.outcome.W { background:var(--field) }
+.outcome.L { background:var(--leather) }
+.outcome:hover { text-decoration:underline }
+#recent-help { font-size:.83rem }
+.standings-links { font-weight:600; font-size:.89rem }
+#archive h3 { margin-top:20px; font-family:var(--serif); color:var(--chalk) }
+@media(max-width:980px) {
+  .serial .eyebrow { display:block }
+  .board { padding:15px 12px }
+  #ranking th,#ranking td { padding:10px 4px }
+  #ranking tbody th { font-size:.83rem }
+  #ranking { font-size:.88rem }
+  .clubbar .pill { font-size:.78rem }
+}
+@media(max-width:805px) {
+  .modes { margin:0 0 14px }
+  #standings { grid-template-columns:minmax(0,1fr); gap:14px }
+  #standings .finder { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 10px; align-items:end }
+  #standing-title, #pennants { grid-column:1/-1 }
+  #pennants { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:.8rem; margin-top:12px; padding-top:10px }
+  #pennants .eyebrow { display:none }
+  #stand-date { min-width:0; width:100%; appearance:none }
+  #standings .season-choices { display:flex; gap:6px }
+  .season-choices label { flex:1; min-width:0 }
+  .season-choices label:has(+ #split:not([hidden])) { flex:0 0 76px }
+  .serial { max-width:100%; display:flex; align-items:center; flex-wrap:wrap; gap:3px 10px; text-align:left }
+  .serial .eyebrow { font-size:.66rem }
+}
+@media(max-width:540px) {
+  #archive-size { font-size:.77rem; width:100%; margin-top:1px }
+  .modes button { flex:1; min-height:38px }
+  .clubbar .pill { font-size:clamp(.7rem,3.4vw,.8rem); padding:9px 3px }
+  #series { gap:4px }
+  #series a { min-width:27px; flex:1; max-width:37px }
+  .board { padding:12px 9px }
+  .board .between { gap:6px }
+  #division { font-size:1.34rem }
+  #as-of { font-size:.72rem }
+  #ranking th,#ranking td { padding:8px 3px; font-size:.8rem }
+  #ranking tbody th { font-size:.77rem; overflow-wrap:anywhere }
+  .form-strip { padding:10px 12px }
+  .form-strip .between { gap:3px }
+  #recent { gap:3px }
+  .standings-links { justify-content:flex-start }
+  #standings .finder:has(#split:not([hidden])) .season-choices,
+  #standings .finder:has(#split:not([hidden]))>label:first-of-type { grid-column:1/-1 }
+  #finish { padding:7px 3px; font-size:.86rem }
+}
+@media print {
+  .modes,#from-game,.scrub,#series,.standings-links,.form-strip,#stand-message,#retry { display:none!important }
+  #standings { display:block }
+  #ranking,#ranking thead th,.board,.legend,#season-context { color:var(--ink); background:white }
+  .rank-wrap { overflow:visible }
+  .focus-club { background:white; outline:1px solid var(--ink) }
+  .serial .eyebrow { display:block }
 }

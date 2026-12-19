@@ -1,5 +1,7 @@
-import { readGames, format, search, diaryFrom, sampleGames, leadNote } from './model.mjs';
-import { settings, teamNames } from './settings.mjs';
+import { readGames, format, search, diaryFrom, sampleGames, leadNote, phaseTitle } from './model.mjs';
+import { raceView, divisionLink } from './race.mjs';
+import { teamName as team } from './standings.mjs';
+import { settings } from './settings.mjs';
 
 const $ = id => document.getElementById(id);
 const label = (id, text) => { $(id).textContent=text; };
@@ -12,11 +14,11 @@ const key='coolcode:ballparkdiary:games';
 const storageError='Saving is blocked in this browser. Your list is available in this tab until reload.';
 const codes = (values) => [...new Set(values)].sort();
 const byName = (a,b) => a[1].localeCompare(b[1],'en');
-const team = code => teamNames[code] || code;
+
 
 function filters(games, data) {
   const add = (id,value,title=value) => $(id).add(new Option(title,value));
-  for (const year of codes(games.map(g=>g.year))) add('year',year);
+  for (const year of codes(games.map(g=>g.year)).reverse()) add('year',year);
   for (const m of codes(games.map(g=>g.month))) {
     const name=new Date(2000,Number(m)-1,1).toLocaleString('en-CA',{month:'long'});
     add('month',m,name);
@@ -52,28 +54,55 @@ function lineScore(g) {
   label('moment', leadNote(g));
 }
 
-function fillTicket(g) {
+function clubOf(g) {
+  if (g.home==='MON' || g.away==='MON') {
+    if (g.home!=='TOR' && g.away!=='TOR' || $('club').value==='MON') return 'MON';
+  }
+  return 'TOR';
+}
+
+function fillTicket(g,series) {
+  label('phase-label',phaseTitle(g));
+  $('series').hidden=g.phase==='REG';
+  if (g.phase!=='REG') {
+    const links=series.get(g.year+g.phase).map(item=>{
+      const a=node('a',item.seriesGame);
+      a.setAttribute('aria-label','Game '+item.seriesGame+' · '+item.short);
+      a.href='#game='+item.id;
+      if (item.id===g.id) a.setAttribute('aria-current','true');
+      return a;
+    });
+    $('series').replaceChildren(node('span','Series'),...links);
+  }
+  const code=clubOf(g);
+  $('from-game').href=divisionLink(code,g.year,g.phase==='REG'?g.month+g.day:'');
+  label('from-game',(code==='TOR'?'AL':'NL')+' East · '+(g.phase==='REG'?'that day':'final standings'));
+  $('music').hidden=g.iso>'2000-11-13';
   label('game-date',g.full);
   label('park-name',g.venue);
   label('permalink',g.id);
   $('permalink').href='#game='+g.id;
   $('permalink').setAttribute('aria-label','Game link for '+g.id);
-  label('away',team(g.away));
-  label('home',team(g.home));
+  label('away',team(g.away,g.year));
+  label('home',team(g.home,g.year));
   label('away-runs',g.a);
   label('home-runs',g.h);
   label('attendance',g.crowd?format(g.crowd):'Unavailable');
   label('duration',Math.floor(g.minutes/60)+' h '+g.minutes%60+' m');
   label('start',g.light==='N'?'Night':'Day');
-  $('suspension').hidden=!g.completion;
-  label('suspension',g.completion?'Completed on '+g.completion+'. The date above is the start.':'');
+  const notes=[];
+  if (g.completion) notes.push('Completed on '+g.completion+'. The date above is the start.');
+  if (g.homeFirst) notes.push('The listed home club batted first in this relocated game.');
+  if (g.leg && ['2020','2021'].includes(g.year) && !g.completion) notes.push('Seven innings were scheduled for this doubleheader game.');
+  $('suspension').hidden=!notes.length;
+  label('suspension',notes.join(' '));
   $('music').href=g.chart;
   $('box').href=g.box;
   lineScore(g);
   $('rosters').replaceChildren(...g.batting.map((lineup,i)=>{
     const col=node('section'), list=node('ol');
     list.append(...lineup.map(name=>node('li',name)));
-    col.append(node('h3',team(i?g.home:g.away)), node('p','Pitcher · '+g.pitchers[i]),list);
+    col.append(node('h3',team(i?g.home:g.away,g.year)), node('p','Pitcher · '+g.pitchers[i]),list);
     return col;
   }));
 }
@@ -81,6 +110,12 @@ function fillTicket(g) {
 function start(data) {
   const games=readGames(data), index=new Map(games.map(g=>[g.id,g]));
   const size=settings.pageSize;
+  const postseason=games.filter(g=>g.phase!=='REG'), series=new Map();
+  for (const g of postseason) {
+    const id=g.year+g.phase;
+    if (!series.has(id)) series.set(id,[]);
+    series.get(id).push(g);
+  }
   let saved=new Set(), matches=games, current=0, page=0, onlySaved=false;
   try {saved=diaryFrom(localStorage.getItem(key),index)}
   catch {label('storage',storageError)}
@@ -88,9 +123,12 @@ function start(data) {
   const phone = window.matchMedia('(max-width:805px)');
   $('clues').open=!phone.matches;
   phone.addEventListener('change',()=>{$('clues').open=!phone.matches});
-  label('retrieved','Retrosheet game logs · 1990–99 · Retrieved '+data.retrieved);
+  const span=games[0].year+'–'+games.at(-1).year;
+  label('retrieved','Retrosheet game logs · '+span+' · Retrieved '+data.retrieved);
+  label('archive-size',format(games.length)+' games · '+format(postseason.length)+' in the postseason');
+  $('modes').hidden=false;
 
-  $('coverage').prepend(format(games.length)+' games · '+format(Object.keys(data.parks).length)+' parks. ');
+  $('coverage').prepend(format(games.length)+' games · '+format(new Set(games.map(g=>g.park.split('-')[0])).size)+' parks. ');
   $('loading').hidden=true;
   $('workspace').hidden=false;
 
@@ -106,9 +144,9 @@ function start(data) {
       const row=node('button');
       row.className='entry';
       if (begin+offset===current) row.setAttribute('aria-current','true');
-      row.append(node('span',g.short),node('b',g.away+' '+g.a+'  ·  '+g.home+' '+g.h),
+      row.append(node('span',g.short+(g.phase==='REG'?'':' · '+g.phase+' '+g.seriesGame)),node('b',g.away+' '+g.a+'  ·  '+g.home+' '+g.h),
         node('span',g.venue),node('span',g.innings+' inn.'));
-      row.setAttribute('aria-label',g.short+' · '+team(g.away)+' '+g.a+' at '+team(g.home)+' '+g.h+' · '+g.venue);
+      row.setAttribute('aria-label',g.short+' · '+phaseTitle(g)+' · '+team(g.away,g.year)+' '+g.a+' at '+team(g.home,g.year)+' '+g.h+' · '+g.venue);
       row.onclick=()=>{show(begin+offset); $('game').focus()};
       list.append(row);
     });
@@ -128,6 +166,7 @@ function start(data) {
     const g=matches[current];
     label('notice','');
     $('rivalry').setAttribute('aria-pressed',$('club').value==='both');
+    $('playoffs').setAttribute('aria-pressed',Boolean($('phase').value && $('phase').value!=='REG'));
     label('view','Show '+format(matches.length)+(matches.length===1?' match':' matches'));
     label('count',(g?format(current+1)+' of ':'')+format(matches.length)+(matches.length===1?' game':' games'));
     $('prev').disabled=position===0;
@@ -137,10 +176,10 @@ function start(data) {
     updateSave(g);
     listGames();
     if (!g) {
-      label('empty-text',onlySaved&&!saved.size?'Choose a game and press Save game to keep it here.':'Try removing a clue or clearing your filters. Only regular-season games are included.');
+      label('empty-text',onlySaved&&!saved.size?'Choose a game and press Save game to keep it here.':'Try removing a clue or clearing your filters. The Expos played from 1969 to 2004. Toronto’s first season was 1977.');
       return;
     }
-    fillTicket(g);
+    fillTicket(g,series);
   }
 
   function apply(preferId) {
@@ -165,13 +204,52 @@ function start(data) {
     apply(id);
   }
 
-  function readLocation() {
-    const raw=new URLSearchParams(location.hash.slice(1)).get('game');
-    openGame(index.has(raw)?raw:settings.opening);
-    if (raw && !index.has(raw)) label('notice','That game is outside this archive. Showing the opening example.');
+  function switchView(standings) {
+    $('workspace').hidden=standings;
+    $('results').hidden=standings || !matches.length;
+    $('standings').hidden=!standings;
+    $('games-mode').setAttribute('aria-pressed',!standings);
+    $('standings-mode').setAttribute('aria-pressed',standings);
+    if (!standings) race.close();
   }
-
-  // Preserve ordinary anchor navigation. A shared URL includes one reviewed game ID only.
+  const race=raceView(games,data.retrieved,(club,year,id)=>{
+    switchView(false);
+    clear();
+    $('club').value=club;
+    $('year').value=year;
+    $('phase').value='REG';
+    apply(id);
+    history.pushState(null,'',location.pathname);
+    $('game').focus();
+  });
+  function readLocation(focus=false) {
+    const params=new URLSearchParams(location.hash.slice(1));
+    const isTable=params.has('standings');
+    switchView(isTable);
+    if (isTable) {
+      race.open(params.get('standings'));
+      if (focus) $('standings').scrollIntoView({block:'nearest'});
+      return;
+    }
+    const raw=params.get('game');
+    // Keep the visitor's filters when moving between games in a series.
+    const pos=focus && raw ? matches.findIndex(g=>g.id===raw) : -1;
+    if (pos>=0) show(pos);
+    else if (raw || !focus) openGame(index.has(raw)?raw:settings.opening);
+    if (raw && !index.has(raw)) label('notice','That game is outside this archive. Showing the opening example.');
+    if (focus) $('game').focus();
+  }
+  $('games-mode').onclick=()=>{
+    if (!$('workspace').hidden) return;
+    history.pushState(null,'',location.pathname);
+    switchView(false);
+  };
+  $('standings-mode').onclick=()=>{
+    if (!$('standings').hidden) return;
+    const g=matches[current];
+    location.hash=g?$('from-game').hash:divisionLink('MON','1994','0811');
+  };
+  // Keep public game/standings links free of search terms and saved-game IDs.
   function clearLink() {
     if (location.hash.startsWith('#game=')) history.replaceState(null,'',location.pathname);
   }
@@ -181,6 +259,12 @@ function start(data) {
   $('rivalry').onclick=()=>{
     const toggle=$('club').value!=='both';
     clearLink(); clear(); if(toggle) $('club').value='both'; apply(settings.opening);
+  };
+  $('playoffs').onclick=()=>{
+    const entering=$('playoffs').getAttribute('aria-pressed')!=='true';
+    clearLink(); clear();
+    if (entering) $('phase').value='post';
+    apply(entering?'TOR199310230':settings.opening);
   };
   $('clear').onclick=()=>{clearLink(); openGame()};
   $('reset').onclick=()=>{$('clear').click(); $('game').focus()};
@@ -229,7 +313,10 @@ function start(data) {
     }
   };
   $('print').onclick=()=>window.print();
-  window.addEventListener('hashchange',()=>{if (location.hash.startsWith('#game=')) readLocation()});
+  window.addEventListener('hashchange',()=>{
+    if (!location.hash || /^#(game|standings)=/.test(location.hash)) readLocation(true);
+  });
+  if (location.hash.startsWith("#standings=")) openGame(settings.opening);
   readLocation();
 }
 
