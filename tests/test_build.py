@@ -35,6 +35,31 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
+    def test_review_pages_have_static_links_credit_and_distinct_metadata(self):
+        build(self.root)
+        site = self.root / 'dist'
+        home = (site / 'index.html').read_text()
+        directories = sorted((site / 'seasons').iterdir())
+        self.assertEqual({d.name for d in directories}, {
+            'montreal-expos-1981', 'montreal-expos-1994', 'toronto-blue-jays-1992', 'toronto-blue-jays-1993'})
+        titles, descriptions = set(), set()
+        for folder in directories:
+            page = (folder / 'index.html').read_text()
+            self.assertIn(f'href="./seasons/{folder.name}/"', home)
+            self.assertIn(f'rel="canonical" href="https://coolcode.ca/ballparkdiary/seasons/{folder.name}/"', page)
+            self.assertIn('href="../../ball.svg"', page)
+            self.assertIn('href="../../season.css"', page)
+            self.assertEqual(page.count('tool-finder.js'), 1)
+            self.assertNotIn('tool-metrics.js', page)
+            self.assertEqual(page.count('<h1>'), 1)
+            self.assertIn('copyrighted by Retrosheet', page)
+            self.assertIn('href="https://www.retrosheet.org/notice.txt"', page)
+            self.assertIn('2026-12-19', page)
+            titles.add(re.search(r'<title>(.+?)</title>', page)[1])
+            descriptions.add(re.search(r'name="description" content="(.+?)"', page)[1])
+        self.assertEqual(len(titles), len(directories))
+        self.assertEqual(len(descriptions), len(directories))
+
     def test_reporting_is_scoped_to_initialized_coolcode_tools(self):
         for owner, slug, enabled in [
             ("jsdyer", "coolcode-tool-template", False),

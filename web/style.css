@@ -302,3 +302,10 @@ summary { font-weight:730; font-size:.94rem; padding:12px 0 }
   .focus-club { background:white; outline:1px solid var(--ink) }
   .serial .eyebrow { display:block }
 }
+
+.season-links { margin:24px 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)); gap:12px }
+.season-links h2 { grid-column:1/-1 }
+.season-links a { padding:14px; border:1px solid #71978a; border-left:4px solid var(--gold); border-radius:5px; color:var(--cool); text-decoration:none }
+.season-links a:hover { background:#184a40 }
+.season-links strong { display:block; font:bold 1.2rem var(--serif); color:var(--chalk); text-decoration:underline; text-underline-offset:3px; margin-bottom:6px }
+@media print { .season-links { display:none } }

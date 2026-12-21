@@ -8,6 +8,7 @@ Search the Montréal Expos (1969–2004) and Toronto Blue Jays (1977–2026) by 
 
 <!-- coolcode:guide -->
 Choose Playoffs to open Toronto’s 1993 World Series win. Use the numbered links to work back through the series. In Standings, try Montréal on August 11, 1994 to see its 74–40 record, then pick a recent result to open the scorecard.
+In the 1992 season review, compare Toronto’s four one-run World Series wins with Atlanta’s five-run win in Game 5. Open any score for the inning totals.
 <!-- /coolcode:guide -->
 
 ## What to try
@@ -18,6 +19,15 @@ Choose Playoffs to open Toronto’s 1993 World Series win. Use the numbered link
 - Compare [Montréal’s second half in 1981](https://coolcode.ca/ballparkdiary/#standings=MON-1981-1004-2) with its full season. Move the slider to any date, open a result from the last ten games or choose **See season games** to search the season.
 - On a phone, expand **Search by date, park, player or score**. Enter either score or both in either order. The park filter uses the actual venue. Try [Oakland’s home game in Las Vegas](https://coolcode.ca/ballparkdiary/#game=OAK199604010).
 - **Copy game link** shares one scorecard. **Print souvenir** includes the box score address, data credit and inning totals. For dates covered by the RPM archive the music link opens [Chart Time Machine](https://coolcode.ca/charttimemachine/#date=1997-07-01) at the latest listed issue on or before that date.
+
+## Season reviews
+
+- [1981 Expos](https://coolcode.ca/ballparkdiary/seasons/montreal-expos-1981/) compares both halves of the strike season with the combined standings.
+- [1994 Expos](https://coolcode.ca/ballparkdiary/seasons/montreal-expos-1994/) follows Montréal from two games behind Atlanta to six ahead when play stopped.
+- [1992 Blue Jays](https://coolcode.ca/ballparkdiary/seasons/toronto-blue-jays-1992/) explains how Toronto won the World Series despite scoring three fewer runs than Atlanta.
+- [1993 Blue Jays](https://coolcode.ca/ballparkdiary/seasons/toronto-blue-jays-1993/) traces the September winning streak and two late comebacks against Philadelphia.
+
+These static pages link to the existing standings by date and to the game cards. The monthly table uses each club’s last game of the month as its cutoff. Each bar is one game in archive order. Winning streaks exclude playoffs and show the earliest run if several tie for longest.
 
 ## Source, coverage and interpretation
 
@@ -41,6 +51,8 @@ Every browser downloads the same static game archive. Opening Standings fetches 
 
 ## Expand or customize
 
+The offline build runs scripts/season_pages.mjs with the same Node runtime as the existing model tests. To add a reviewed season, add an entry to its features list. Supply a team code, year, expected regular-season wins, losses, runs for and against, source context, and checked prose with specific game and standings links. Check those details against the scorecards after any source correction. Review seasons with ties, forfeits or other special formats before adapting the calculation. The current season reviews all use decisive games. Rerun the tests and build below. Register each new seasons/ route in the hub’s use_cases after verifying the published page.
+
 Edit web/settings.mjs to change the opening game, positive page size, example game links or team display names. Add an example such as {label: 'Game two', id: 'TOR199707020'} to the examples array. Use the ID on a game card. Invalid examples are skipped. Every included game is searchable regardless of the examples. Counts, filter choices for dates, ballparks, teams and scores come from the archive. The page has no fixed limit on returned matches.
 
 To refresh the data, review the exact URLs and SHA-256 digests in scripts/edition.json. The 12 sources are the ballpark directory, the 1969 log, six decade archives and four postseason archives. The expected counts for each year are all regular games, Toronto, Montréal and the two clubs combined with duplicates removed. The postseason section records each series length.
@@ -56,6 +68,8 @@ python3 scripts/import_games.py --source-dir ../retrodata --check
 3. Review the diff, compare a tie, a doubleheader, a playoff game and a division table with the sources, and run the checks below. Update coverage in the interface, tests, README, tool.json and hub. Keep prior editions in Git history.
 
 ## Check and publish
+
+Use Python 3.12 and Node.js 24 as in the Pages workflow.
 
 ~~~sh
 node --test tests/*.test.mjs

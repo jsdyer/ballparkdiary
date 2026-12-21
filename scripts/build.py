@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build a browser tool using Python's standard library; no network required."""
+"""Build a browser tool and season profiles with Python and Node. No network required."""
 from html import escape
 import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import tempfile
 from urllib.parse import urlsplit
 
@@ -123,6 +124,13 @@ def build(root=ROOT):
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
         common = read_common_pages(root)
+        reviews = ""
+        if is_coolcode(tool) and tool["id"] == "ballparkdiary":
+            if page.count("<!-- season-links -->") != 1:
+                raise ValueError("Expected one season navigation slot")
+            cmd = ["node", str(ROOT / "scripts/season_pages.mjs"), str(stage)]
+            reviews = subprocess.run(cmd, check=True, stdout=subprocess.PIPE, encoding="utf-8").stdout
+        page = page.replace("<!-- season-links -->", reviews)
         links = ' · '.join(f'<a href="./{entry["slug"]}/">{escape(entry["title"])}</a>' for entry in common)
         marker = "<!-- common-use-links -->"
         if common and marker not in page:

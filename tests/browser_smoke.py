@@ -143,6 +143,22 @@ def exercise(page, url, screenshots, width):
     assert record()==['74','40']
     loc('games-mode').click()
     assert 'July 1, 1997' in read('game-date')
+    reviews = page.locator('.season-links a')
+    assert reviews.count() == 4
+    reviews.nth(0 if width < 500 else 2).click()
+    page.locator('.score').wait_for()
+    fits()
+    page.screenshot(path=screenshots/f'review-{width}.png',full_page=True)
+    if width < 500:
+        page.locator('.sheet a[href$="MON-1981-1004-2"]').first.click()
+        loc('standings-body').locator('tr.focus-club').wait_for()
+        assert record() == ['30','23']
+        assert loc('stand-half').input_value() == '2'
+    else:
+        page.locator('a.result[href$="ATL199210240"]').click()
+        page.wait_for_function("document.querySelector('#game-date').textContent.includes('October 24, 1992')")
+        assert 'World Series · Game 6' in loc('phase-label').text_content()
+    fits()
 
 
 def main():
@@ -161,6 +177,7 @@ def main():
                     page=browser.new_page()
                     page.on('pageerror',lambda e:errors.append(str(e)))
                     page.route('**/assets/tool-metrics.js',lambda route:route.fulfill(status=200,body='',content_type='text/javascript'))
+                    page.route('**/assets/tool-finder.js',lambda route:route.fulfill(status=200,body='',content_type='text/javascript'))
                     exercise(page,url,screenshots,width)
                     page.close()
                 assert not errors,errors
