@@ -7,11 +7,13 @@ Search the Montréal Expos (1969–2004) and Toronto Blue Jays (1977–2026) by 
 > The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at "www.retrosheet.org".
 
 <!-- coolcode:guide -->
-Choose Playoffs to open Toronto’s 1993 World Series win. Use the numbered links to work back through the series. In Standings, try Montréal on August 11, 1994 to see its 74–40 record, then pick a recent result to open the scorecard.
+Two Dodgers visits to Montréal ended 1–0. Stop at the ninth inning, then drag the slider to the final out and compare the hit totals. In Standings, try Montréal on August 11, 1994 to see its 74–40 record, then pick a recent result to open the scorecard.
 In the 1992 season review, compare Toronto’s four one-run World Series wins with Atlanta’s five-run win in Game 5. Open any score for the inning totals.
 <!-- /coolcode:guide -->
 
 ## What to try
+
+- [Two 1–0 games at Olympic Stadium](https://coolcode.ca/ballparkdiary/#rematch=MON198006150.MON198908230&inning=9) took 9 and 22 innings. Try inning 21. The Dodgers and Expos were still scoreless in 1989. Open **Final** to see the combined hits and game times, or compare [Cleveland in Toronto on Canada Day 2016](https://coolcode.ca/ballparkdiary/#rematch=TOR200907210.TOR201607010&inning=9) with a 2009 game.
 
 - Open the [Expos’ first game](https://coolcode.ca/ballparkdiary/#game=NYN196904080) or [Toronto’s first game](https://coolcode.ca/ballparkdiary/#game=TOR197704070) and expand the starting lineups. A name search matches starting batters and pitchers, ignoring punctuation, accents and case. Try Larry Walker. Substitutes appear in the linked box scores.
 - Start at [Canada Day 1997](https://coolcode.ca/ballparkdiary/#game=TOR199707010) and choose **Jays vs Expos** for all 43 meetings. **Next** takes you to [July 2](https://coolcode.ca/ballparkdiary/#game=TOR199707020), a 7–6 Toronto win in 13 innings.
@@ -30,6 +32,8 @@ In the 1992 season review, compare Toronto’s four one-run World Series wins wi
 These static pages link to the existing standings by date and to the game cards. The monthly table uses each club’s last game of the month as its cutoff. Each bar is one game in archive order. Winning streaks exclude playoffs and show the earliest run if several tie for longest.
 
 ## Source, coverage and interpretation
+
+The comparison pairs regular season scorecards with the same home and visiting team IDs, park listing and final score, with different inning counts. It requires at least nine innings in Montréal or Toronto, a decision, recorded time and both hit totals. It skips forfeits, home teams batting first and games finished on a different date. A game may have several partners. The shorter game always appears first. Each marker counts one inning, with scoring innings picked out in gold. The slider adds the line scores through the chosen inning, respecting an unplayed home half. Elapsed game time and hits are only available as full-game totals. A pair link contains the two public game IDs and inning.
 
 This fixed edition was retrieved December 19, 2026. Sources are [Retrosheet game logs](https://www.retrosheet.org/gamelogs/index.html), the [ballpark directory](https://www.retrosheet.org/ballparks.zip), [field definitions](https://www.retrosheet.org/gamelogs/glfields.txt) and [terms](https://www.retrosheet.org/notice.txt). Retrosheet may correct historical records. The site needs no live sports API, account, key or scheduled collection.
 
@@ -50,6 +54,8 @@ Rank uses unrounded wins divided by wins plus losses. Ties appear separately. Eq
 Every browser downloads the same static game archive. Opening Standings fetches a second static file of regular-season results. Filters are local. A standings link shares the club, season, date and any 1981 half-season selection. **Save game** writes only public game IDs to localStorage under coolcode:ballparkdiary:games. Choose **Remove saved game** to forget a game. Removing the last one removes the key. Other scripts on the same origin and other users of this browser profile can access saved IDs. Storage failures leave the list available in memory for that tab only. The shared CoolCode counter measures aggregate opens and excludes search inputs. Following a link opens its stated destination.
 
 ## Expand or customize
+
+The pair list is derived from the game archive on load. To change the two featured games per city, set `montrealPair` and `torontoPair` in `web/settings.mjs` to the dot-separated IDs from **Link to this inning**, shorter game first. Update the matching labels and links in `web/index.html`, README and example assertions and verify the original box scores before publishing.
 
 The offline build runs scripts/season_pages.mjs with the same Node runtime as the existing model tests. To add a reviewed season, add an entry to its features list. Supply a team code, year, expected regular-season wins, losses, runs for and against, source context, and checked prose with specific game and standings links. Check those details against the scorecards after any source correction. Review seasons with ties, forfeits or other special formats before adapting the calculation. The current season reviews all use decisive games. Rerun the tests and build below. Register each new seasons/ route in the hub’s use_cases after verifying the published page.
 

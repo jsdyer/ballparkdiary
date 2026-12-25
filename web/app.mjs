@@ -1,3 +1,4 @@
+import { mountRematch } from './rematch.mjs';
 import { readGames, format, search, diaryFrom, sampleGames, leadNote, phaseTitle } from './model.mjs';
 import { raceView, divisionLink } from './race.mjs';
 import { teamName as team } from './standings.mjs';
@@ -251,7 +252,7 @@ function start(data) {
   };
   // Keep public game/standings links free of search terms and saved-game IDs.
   function clearLink() {
-    if (location.hash.startsWith('#game=')) history.replaceState(null,'',location.pathname);
+    if (/^#(game|rematch)=/.test(location.hash)) history.replaceState(null,'',location.pathname);
   }
 
   $('filters').oninput=()=>{clearLink();apply()};
@@ -318,6 +319,7 @@ function start(data) {
   });
   if (location.hash.startsWith("#standings=")) openGame(settings.opening);
   readLocation();
+  mountRematch(games,settings);
 }
 
 try {

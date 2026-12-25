@@ -27,7 +27,30 @@ def exercise(page, url, screenshots, width):
     fits()
     assert 'July 1, 1997' in read('game-date')
     assert read('attendance')=='50,436'
-    assert loc('line').bounding_box()['y'] < 885
+    assert loc('line').bounding_box()['y'] < 885, loc('line').bounding_box()
+    loc('rematch-open').click()
+    loc('rematch').wait_for()
+    assert '13 innings' in read('rematch-answer')
+    assert '7 hits' in read('rematch-a')
+    loc('rematch-progress').fill('21')
+    assert '0–0' in read('rematch-b') and 'inning=21' in page.url
+    loc('rematch-final').click()
+    assert '33 hits' in read('rematch-b') and '6 h 14 min' in read('rematch-b')
+    page.reload()
+    loc('rematch').wait_for()
+    assert loc('rematch-progress').input_value()=='22'
+    loc('rematch-jays').click()
+    assert loc('rematch-progress').get_attribute('max')=='19'
+    loc('rematch-next').click()
+    page.locator('#rematch summary').click()
+    loc('rematch-club').select_option('MON')
+    assert len(loc('rematch-pair').locator('option').all())>700
+    fits()
+    page.locator('#rematch-b a').first.click()
+    loc('rematch').wait_for(state='hidden')
+    assert 'August 23, 1989' in read('game-date')
+    page.goto(url+'?default')
+    loc('workspace').wait_for()
     assert loc('music').get_attribute('href').endswith('#date=1997-07-01')
     assert loc('box').get_attribute('href').endswith('/1997/B07010TOR1997.htm')
     page.screenshot(path=screenshots/f'opening-{width}.png',full_page=True)

@@ -1,5 +1,7 @@
 // IDs use Retrosheet home team, start date (YYYYMMDD), game number.
 export const settings = {
+  montrealPair:'MON198006150.MON198908230',
+  torontoPair:'TOR200907210.TOR201607010',
   opening: 'TOR199707010',
   pageSize: 8,
   examples: [
