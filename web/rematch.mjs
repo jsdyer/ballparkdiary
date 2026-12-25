@@ -1,11 +1,12 @@
 import {teamName} from './standings.mjs';
-import {rematches,atInning,resolvePair} from './rematches.mjs';
+import {rematches,atInning,resolvePair,otherCity} from './rematches.mjs';
 const $=id=>document.getElementById('rematch-'+id);
 const make=(tag,text)=>{
   const e=document.createElement(tag);
   if(text!=null)e.textContent=text;
   return e;
 };
+const duration=g=>Math.floor(g.minutes/60)+' h '+String(g.minutes%60).padStart(2,'0')+' min';
 function card(target,g,n,total){
   const {runs,final,inning}=atInning(g,n);
   const heading=make('div');
@@ -24,7 +25,7 @@ function card(target,g,n,total){
   }
   score.append(make('b',runs.join('–')),lights);
   const hitCount=g.hits[0]+g.hits[1];
-  const time=Math.floor(g.minutes/60)+' h '+String(g.minutes%60).padStart(2,'0')+' min';
+  const time=duration(g);
   const frames=g.lines[0].slice(0,inning).flatMap((v,i)=>v>0||g.lines[1][i]>0?[i+1]:[]);
   const note=final?time+' · '+hitCount+(hitCount===1?' hit':' hits'):
     frames.length?'Last run in inning '+frames.at(-1):'Still scoreless';
@@ -61,6 +62,16 @@ export function mountRematch(games,{montrealPair,torontoPair}){
       'Both ended '+a.a+'–'+a.h+'. The longer game took '+longer+'.':
       inning>=a.innings?'One game was over. The other was '+(lead[0]===lead[1]?'tied ':'at ')+lead.join('–')+' with '+behind+(behind===1?' inning':' innings')+' still to play.':
       'Both games were still going. Move the slider to follow the score inning by inning.';
+    const extra=done&&otherCity(list,b);
+    $('clock').hidden=!extra;
+    if(extra){
+      const other=extra.pair.b;
+      const city=other.home==='MON'?'Montréal':'Toronto';
+      $('gap').textContent=extra.innings+' innings apart. '+(extra.minutes?'Just one minute’s difference.':'Exactly the same game time.');
+      $('time').textContent='Compare the '+b.innings+' innings on '+b.short+' with '+city+' on '+other.short+'. That game went '+other.innings+' innings in '+duration(other)+'.';
+      $('across').textContent='See the '+city+' finish →';
+      $('across').href='#rematch='+extra.pair.id+'&inning='+other.innings;
+    }
     $('url').href='#rematch='+pair.id+'&inning='+inning;
     if(write){
       $('message').hidden=true;

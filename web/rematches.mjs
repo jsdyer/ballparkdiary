@@ -32,3 +32,19 @@ export function resolvePair(list,seed,hash){
   const valid=Number.isInteger(n)&&n>=1&&n<=pair.b.innings;
   return {pair,inning:found&&valid?n:9,missing:params.has('rematch')&&(!found||(params.has('inning')&&!valid))};
 }
+
+// Use the second (longer) game on both boards. Among opposite-city
+// candidates at most a minute apart, prefer identical times, then the
+// largest difference in innings. Retain the original pair order for ties.
+export function otherCity(list,game){
+  let best=null;
+  for(const pair of list){
+    if(pair.b.home===game.home)continue;
+    const minutes=Math.abs(pair.b.minutes-game.minutes);
+    const innings=Math.abs(pair.b.innings-game.innings);
+    if(minutes>1||innings<2)continue;
+    if(!best||minutes<best.minutes||(minutes===best.minutes&&innings>best.innings))
+      best={pair,minutes,innings};
+  }
+  return best;
+}

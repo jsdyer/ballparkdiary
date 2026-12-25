@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {readGames} from '../web/model.mjs';
 import {settings} from '../web/settings.mjs';
-import {rematches,atInning,resolvePair} from '../web/rematches.mjs';
+import {rematches,atInning,resolvePair,otherCity} from '../web/rematches.mjs';
 const games=readGames(JSON.parse(fs.readFileSync(new URL('../web/games.json',import.meta.url))));
 const pairs=rematches(games);
 test('Every paired game ends at its official score, including unplayed home halves',()=>{
@@ -32,4 +32,20 @@ test('Two Dodgers visits, a Canada Day game and link recovery',()=>{
   assert.equal(find(settings.montrealPair,500).inning,9);
   for(const invalid of [{forfeit:'H'},{completion:'Aug 22'},{homeFirst:true},{minutes:null},{phase:'DS'},{innings:8}])
     assert.equal(rematches([{...a,...invalid},b]).length,0);
+});
+test('The two featured finishes are a minute apart and every time link uses a separate city',()=>{
+  const montreal=pairs.find(x=>x.id===settings.montrealPair);
+  const toronto=pairs.find(x=>x.id===settings.torontoPair);
+  assert.deepEqual(otherCity(pairs,montreal.b),{pair:toronto,minutes:1,innings:3});
+  assert.deepEqual(otherCity(pairs,toronto.b),{pair:montreal,minutes:1,innings:3});
+  assert.equal(otherCity([montreal],montreal.b),null);
+  const linked=new Set();
+  for(const {b} of pairs){
+    const result=otherCity(pairs,b);
+    if(!result)continue;
+    const next=result.pair.b;
+    assert.ok(next.home!==b.home&&Math.abs(next.minutes-b.minutes)<=1&&Math.abs(next.innings-b.innings)>=2);
+    linked.add(b.id);
+  }
+  assert.equal(linked.size,207);
 });

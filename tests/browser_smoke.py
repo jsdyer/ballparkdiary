@@ -39,6 +39,13 @@ def exercise(page, url, screenshots, width):
     page.reload()
     loc('rematch').wait_for()
     assert loc('rematch-progress').input_value()=='22'
+    assert 'one minute' in read('rematch-clock')
+    loc('rematch-across').click()
+    page.wait_for_selector('#rematch-progress[max="19"]')
+    assert '6 h 13 min' in read('rematch-b') and '19 innings' in read('rematch-b')
+    fits()
+    loc('rematch-nine').click()
+    assert not loc('rematch-clock').is_visible()
     loc('rematch-jays').click()
     assert loc('rematch-progress').get_attribute('max')=='19'
     loc('rematch-next').click()
