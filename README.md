@@ -7,9 +7,18 @@ Search the Montréal Expos (1969–2004) and Toronto Blue Jays (1977–2026) by 
 > The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at "www.retrosheet.org".
 
 <!-- coolcode:guide -->
+Guess whether 17 or 34 Toronto runs won a World Series. Switch between wins and runs after Game 5, when the Jays led both series 3–2, then open a score for its innings.
 Two Dodgers visits to Montréal ended 1–0. Stop at the ninth inning, then drag the slider to the final out and compare the hit totals. In Standings, try Montréal on August 11, 1994 to see its 74–40 record, then pick a recent result to open the scorecard.
 In the 1992 season review, compare Toronto’s four one-run World Series wins with Atlanta’s five-run win in Game 5. Open any score for the inning totals.
 <!-- /coolcode:guide -->
+
+## Which run total won Toronto the title?
+
+[Play the World Series quiz](https://coolcode.ca/ballparkdiary/#seriesgame=jays&view=play) or [compare the final totals](https://coolcode.ca/ballparkdiary/#seriesgame=jays&view=answer). Toronto beat Atlanta four games to two in 1992 despite scoring 17 runs to Atlanta’s 20. In 2025 Toronto scored 34 runs to Los Angeles’s 26 and lost three games to four. The first team to win four games takes the championship.
+
+[Stop after Game 5](https://coolcode.ca/ballparkdiary/#seriesgame=jays&view=answer&after=5) and switch between Wins and Runs. The 1992 series ends after six games and stays there at Final. Each coloured score opens its game in the diary, with Toronto listed first in the quiz and the visiting team first on the scorecard. Try [the 1992 finish](https://coolcode.ca/ballparkdiary/#game=ATL199210240) or [the 2025 finish](https://coolcode.ca/ballparkdiary/#game=TOR202511010). The source panel links all 13 Retrosheet box scores.
+
+The quiz uses World Series entries in the same saved Retrosheet game logs as the diary, retrieved December 19, 2026. For each game we add runs for both clubs and count one win for the team with the higher score. Both charts start at zero. Wins have a fixed maximum of four, and runs use the largest total across the four teams displayed at that point. Shared links include only the comparison, whether to show the answer, the game cutoff and the chosen measure. They omit guesses and diary selections.
 
 ## What to try
 
@@ -55,6 +64,8 @@ Rank uses unrounded wins divided by wins plus losses. Ties appear separately. Eq
 Every browser downloads the same static game archive. Opening Standings fetches a second static file of regular-season results. Filters are local. A standings link shares the club, season, date and any 1981 half-season selection. **Save game** writes only public game IDs to localStorage under coolcode:ballparkdiary:games. Choose **Remove saved game** to forget a game. Removing the last one removes the key. Other scripts on the same origin and other users of this browser profile can access saved IDs. Storage failures leave the list available in memory for that tab only. The shared CoolCode counter measures aggregate opens and excludes search inputs. Following a link opens its stated destination.
 
 ## Expand or customize
+
+To change the quiz, edit `seriesYears` in `web/settings.mjs`. Choose two years with a complete best-of-seven Toronto World Series in `web/games.json`, one win and one loss with different run totals. The quiz skips incomplete or conflicting pairs without disabling the archive. For example, try 1993 and 2025 locally. Review the two sets of box scores and update the year-specific examples, tests, shared link key in `web/series-model.mjs` and `web/index.html`, and the hub quiz links before publishing a different pair.
 
 The pair list is derived from the game archive on load. To change the two featured games per city, set `montrealPair` and `torontoPair` in `web/settings.mjs` to the dot-separated IDs from **Link to this inning**, shorter game first. Update the matching labels and links in `web/index.html`, README and example assertions and verify the original box scores before publishing.
 

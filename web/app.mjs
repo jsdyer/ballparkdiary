@@ -1,3 +1,4 @@
+import { mountSeriesGame } from './series-game.mjs';
 import { mountRematch } from './rematch.mjs';
 import { readGames, format, search, diaryFrom, sampleGames, leadNote, phaseTitle } from './model.mjs';
 import { raceView, divisionLink } from './race.mjs';
@@ -319,6 +320,7 @@ function start(data) {
   });
   if (location.hash.startsWith("#standings=")) openGame(settings.opening);
   readLocation();
+  mountSeriesGame(games,settings,data.retrieved);
   mountRematch(games,settings);
 }
 

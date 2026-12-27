@@ -9,19 +9,56 @@
   <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./rematch.css">
+  <link rel="stylesheet" href="./series-game.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><nav><a href="#archive">Game logs</a><a href="{{SOURCE_URL}}">Code ↗</a></nav></header>
+  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><nav><a href="#archive">Game logs</a><a href="{{SOURCE_URL}}">Code</a></nav></header>
   <main id="main">
     <div class="mast">
       <div><span class="eyebrow">Canadian baseball • 1969–2026</span><h1>{{TITLE}}</h1></div>
-      <div><p class="intro">{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
+      <a id="series-open" href="#seriesgame=jays&amp;view=play" hidden>World Series quiz →</a>
     </div>
     <noscript>Enable JavaScript to search. Start with the <a href="https://www.retrosheet.org/boxesetc/1997/B07010TOR1997.htm">Canada Day 1997 box score</a>.</noscript>
     <p id="loading" role="status">Opening the scorebook…</p>
+    <section id="seriesgame" hidden aria-labelledby="series-question">
+      <div class="sg-lead">
+        <p class="eyebrow">Toronto Blue Jays · World Series</p>
+        <h2 id="series-question" tabindex="-1">Which run total won Toronto the title?</h2>
+        <p id="series-result" tabindex="-1" role="status" hidden></p>
+      </div>
+      <div id="series-picks" role="group" aria-labelledby="series-question"></div>
+      <div id="series-answer" hidden>
+        <div class="sg-tools">
+          <div role="group" aria-label="Total to compare">
+            <button id="series-wins">Wins</button>
+            <button id="series-runs">Runs</button>
+          </div>
+          <div id="series-progress" role="group" aria-label="Show totals after this game"></div>
+        </div>
+        <div id="series-cards" aria-live="polite"></div>
+        <p id="series-note"></p>
+        <details id="series-proof">
+          <summary>How it works · Original box scores</summary>
+          <p>First to four wins takes the World Series. Every win counts once, whatever the score. Each bar starts at zero. Wins use a four-game scale. Runs use the largest total shown.</p>
+          <p id="series-edition"></p>
+          <div id="series-sources"></div>
+          <p>The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at "<a href="https://www.retrosheet.org/">www.retrosheet.org</a>".</p>
+        </details>
+      </div>
+      <div class="sg-actions">
+        <button id="series-again" hidden>Guess again</button>
+        <button id="series-copy">Copy quiz link</button>
+        <span id="series-status" role="status"></span>
+        <a href="#modes">Find a game ↓</a>
+      </div>
+    </section>
+    <div class="scorebook-note">
+      <p class="intro">{{DESCRIPTION}}</p>{{COMMITMENTS}}
+    </div>
+    <div data-coolcode-header></div>
     <a id="rematch-open" hidden href="#rematch=MON198006150.MON198908230&amp;inning=9">Two 1–0 games in Montréal. Which one lasted over six hours? →</a>
     <section hidden id="rematch" aria-labelledby="rematch-title">
       <div class="rm-banner">

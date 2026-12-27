@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 248" fill="none">
+  <defs>
+    <pattern id="grass" width="42" height="42" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <rect width="42" height="42" fill="#58af7d"/><rect width="21" height="42" fill="#71bf86"/>
+    </pattern>
+    <pattern id="seats" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#11556b"/>
+      <circle cx="5" cy="5" r="2" fill="#7bc2c2"/>
+    </pattern>
+    <g id="lights">
+      <path d="M0 5v110m-5-110v110M-18 8 0 36 17 8" stroke="#6cb2ac" stroke-width="3"/>
+      <rect x="-25" y="-9" width="47" height="28" rx="4" fill="#10425a" stroke="#9ed8c3"/>
+      <path d="M-20-2H20M-20 5H20M-20 12H20" stroke="#fff8c4" stroke-width="5" stroke-dasharray="5 2"/>
+    </g>
+    <path id="star" d="M0-6 1-1 6 0 1 1 0 6-1 1-6 0-1-1Z" fill="#ffdf91"/>
+  </defs>
+  <use href="#star" x="39" y="51"/><use href="#star" x="126" y="29"/>
+  <use href="#star" x="227" y="14"/><use href="#star" x="288" y="32"/><use href="#star" x="344" y="67"/>
+  <use href="#lights" x="78" y="29"/><use href="#lights" x="292" y="29"/>
+  <path d="M185 7v41" stroke="#c6e2d4" stroke-width="3"/>
+  <path d="M187 7 219 17 187 26" fill="#ff825d"/>
+  <path d="M9 111Q75 36 185 36T361 111L213 235H157Z" fill="url(#seats)" stroke="#9cccc2" stroke-width="3"/>
+  <path d="M26 119Q86 53 185 53T344 119L211 228H159Z" fill="#11443e" stroke="#ffdc80" stroke-width="2"/>
+  <path d="M32 123Q95 64 185 64T338 123L207 225H163Z" fill="#d8975e"/>
+  <path d="M40 123Q95 71 185 71T330 123L201 215H169Z" fill="url(#grass)"/>
+  <path d="M185 216 105 162Q185 73 265 162Z" fill="#c27945"/>
+  <path d="M185 204 127 164 185 127 243 164Z" fill="#6aad70"/>
+  <path d="m24 97 6 21 155 94 155-94 6-21" stroke="#fff6dc" stroke-width="2.6"/>
+  <ellipse cx="185" cy="165" rx="13" ry="9" fill="#c27945"/>
+  <path d="M185 157 195 165 185 173 175 165Z" fill="#f4c68b"/>
+  <path d="m185 116 7 5-7 5-7-5ZM115 163l7 5-7 5-7-5ZM255 163l7 5-7 5-7-5ZM179 206h12v6l-6 5-6-5Z" fill="#fff5d7" stroke="#5d462c" stroke-width="1"/>
+</svg>

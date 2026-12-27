@@ -1,7 +1,7 @@
 {
   "id": "ballparkdiary",
   "title": "Ballpark Diary",
-  "description": "Find a Blue Jays or Expos game by score, date or player. Replay a playoff series, check the division standings that day or print a souvenir.",
+  "description": "Guess which World Series the Blue Jays won. Find Jays or Expos games by score, date or player and print a souvenir scorecard.",
   "category": "media",
   "tags": [
     "baseball",
@@ -17,6 +17,7 @@
     "starting lineups",
     "attendance",
     "World Series",
+    "quiz",
     "playoffs",
     "postseason",
     "division standings",

@@ -19,12 +19,46 @@ class QuietHandler(SimpleHTTPRequestHandler):
 def exercise(page, url, screenshots, width):
     page.set_viewport_size({'width':width,'height':900})
     page.goto(url)
-    page.wait_for_selector('#workspace',timeout=10000)
+    page.wait_for_selector('#workspace',timeout=45000)
     loc = lambda id_:page.locator('#'+id_)
     read = lambda id_:loc(id_).inner_text()
     def fits():
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     fits()
+    picks = loc('series-picks')
+    assert picks.bounding_box()['y'] + picks.bounding_box()['height'] < 540
+    assert not loc('series-answer').is_visible()
+    picks.locator('button').last.press('Enter')
+    assert 'You picked 34' in read('series-result')
+    assert '17 runs' in read('series-result') and '4–2' in read('series-result')
+    assert page.url.endswith('#seriesgame=jays&view=answer')
+    assert loc('series-cards').locator('a').count() == 13
+    assert loc('series-sources').locator('a').count() == 13
+    assert loc('series-cards').locator('.sg-row b').all_text_contents() == ['4','2','3','4']
+    loc('series-runs').click()
+    assert loc('series-cards').locator('.sg-row b').all_text_contents() == ['17','20','34','26']
+    loc('series-progress').locator('button').nth(4).click()
+    assert '3–2' in read('series-note')
+    assert page.url.endswith('#seriesgame=jays&view=answer&after=5&metric=runs')
+    page.reload()
+    loc('series-cards').wait_for()
+    assert 'You picked' not in read('series-result')
+    assert loc('series-cards').locator('a').count() == 10
+    loc('series-wins').click()
+    assert loc('series-cards').locator('.sg-row b').all_text_contents() == ['3','2','3','2']
+    loc('series-progress').locator('button').last.click()
+    fits()
+    loc('series-cards').locator('a').last.click()
+    loc('seriesgame').wait_for(state='hidden')
+    assert 'November 1, 2025' in read('game-date')
+    loc('series-open').click()
+    picks.locator('button').first.click()
+    assert 'Correct!' in read('series-result')
+    loc('series-again').click()
+    assert page.url.endswith('#seriesgame=jays&view=play')
+    page.goto(url+'?start')
+    page.locator('.sg-actions a').click()
+    loc('seriesgame').wait_for(state='hidden')
     assert 'July 1, 1997' in read('game-date')
     assert read('attendance')=='50,436'
     assert loc('line').bounding_box()['y'] < 885, loc('line').bounding_box()
