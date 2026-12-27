@@ -103,7 +103,8 @@ export function mountSeriesGame(games, { seriesYears }, retrieved) {
     if ('answer' in override) {
       show(guess);
       $(state.answer ? 'result' : 'question').focus({preventScroll:true});
-      panel.scrollIntoView({block:'start'});
+      if (state.answer) panel.scrollIntoView({block:'start'});
+      else window.scrollTo(0,0);
     } else draw();
   }
 
@@ -133,7 +134,7 @@ export function mountSeriesGame(games, { seriesYears }, retrieved) {
       $('status').replaceChildren(link('Open link to copy', url.href));
     }
   };
-  function visit() {
+  function visit(event) {
     const deep = location.hash.startsWith('#seriesgame=');
     const legacy = /^#(game|standings|rematch)=/.test(location.hash) || location.hash === '#modes';
     if (state && !deep && !legacy && location.hash) return;
@@ -143,7 +144,8 @@ export function mountSeriesGame(games, { seriesYears }, retrieved) {
     if (panel.hidden) return;
     state = readSeries(location.hash, limit);
     show();
-    if (deep) panel.scrollIntoView({block:'start'});
+    // On arrival leave room for site search. Only reset an in-page jump.
+    if (deep && event) window.scrollTo(0,0);
   }
   window.addEventListener('hashchange', visit);
   visit();

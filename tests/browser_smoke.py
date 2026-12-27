@@ -28,6 +28,10 @@ def exercise(page, url, screenshots, width):
     picks = loc('series-picks')
     assert picks.bounding_box()['y'] + picks.bounding_box()['height'] < 540
     assert not loc('series-answer').is_visible()
+    # A link from another tool should leave the site navigation above the quiz visible.
+    page.goto(url + '?entry#seriesgame=jays&view=play')
+    picks.wait_for()
+    assert page.evaluate('scrollY') == 0
     picks.locator('button').last.press('Enter')
     assert 'You picked 34' in read('series-result')
     assert '17 runs' in read('series-result') and '4–2' in read('series-result')
@@ -56,6 +60,7 @@ def exercise(page, url, screenshots, width):
     assert 'Correct!' in read('series-result')
     loc('series-again').click()
     assert page.url.endswith('#seriesgame=jays&view=play')
+    assert page.evaluate('scrollY') == 0
     page.goto(url+'?start')
     page.locator('.sg-actions a').click()
     loc('seriesgame').wait_for(state='hidden')
