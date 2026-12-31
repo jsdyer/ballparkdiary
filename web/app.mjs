@@ -93,11 +93,22 @@ function fillTicket(g,series) {
   label('duration',Math.floor(g.minutes/60)+' h '+g.minutes%60+' m');
   label('start',g.light==='N'?'Night':'Day');
   const notes=[];
-  if (g.completion) notes.push('Completed on '+g.completion+'. The date above is the start.');
+  if (g.completion) {
+    notes.push('Completed on '+g.completion+'. The date above is the start.');
+    if (g.crowd) notes.push('Retrosheet lists '+format(g.crowd)+' in the game log without saying how many people attended on each date.');
+  }
   if (g.homeFirst) notes.push('The listed home club batted first in this relocated game.');
   if (g.leg && ['2020','2021'].includes(g.year) && !g.completion) notes.push('Seven innings were scheduled for this doubleheader game.');
   $('suspension').hidden=!notes.length;
   label('suspension',notes.join(' '));
+  if (g.id==='BOS202406260') {
+    const tickets=node('a','June 26 tickets');
+    tickets.href='https://www.mlb.com/redsox/press-release/press-release-tonight-s-red-sox-blue-jays-game-suspended';
+    tickets.rel='noreferrer';
+    const evening=node('a','evening game');
+    evening.href='#game=BOS202408260';
+    $('suspension').append(' ',tickets,' were valid for the August 26 afternoon resumption. The ',evening,' has its own attendance figure.');
+  }
   $('music').href=g.chart;
   $('box').href=g.box;
   lineScore(g);

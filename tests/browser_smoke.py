@@ -143,6 +143,21 @@ def exercise(page, url, screenshots, width):
     page.goto(url+'#game=PHI199006111')
     page.wait_for_function("document.querySelector('#game-date').textContent.includes('Game 1')")
     assert read('attendance')=='Unavailable'
+    page.goto(url+'#game=BOS202406260')
+    page.wait_for_function("document.querySelector('#attendance').textContent==='34,756'")
+    assert 'June 26, 2024' in read('game-date')
+    assert 'Retrosheet lists 34,756' in read('suspension')
+    assert 'how many people attended on each date' in read('suspension')
+    assert 'August 26 afternoon' in read('suspension')
+    fits()
+    loc('suspension').get_by_text('evening game').click()
+    page.wait_for_function("document.querySelector('#attendance').textContent==='29,097'")
+    assert 'August 26, 2024' in read('game-date')
+    assert not loc('suspension').is_visible()
+    page.goto(url+'#game=TOR202008150')
+    page.wait_for_function("document.querySelector('#game-date').textContent.includes('August 15, 2020')")
+    assert read('attendance')=='Unavailable'
+    assert 'Completed on' in read('suspension') and 'Retrosheet lists' not in read('suspension')
     page.goto(url+'#game=OAK199604010')
     page.wait_for_function("document.querySelector('#game-date').textContent.includes('April 1, 1996')")
     assert read('attendance')=='7,294'
